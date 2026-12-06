@@ -4,6 +4,60 @@
 
 Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` latest, Node 20+, PostgreSQL 15+) and an optional storefront (Next.js, Tanstack, etc...).
 
+## Projektet: docker-medusa-trappa
+
+Webbplats för ett trappstädningsföretag: Medusa-backend + Next.js-storefront med ett bokningsflöde för städbesök.
+
+- Pakethanterare: **pnpm** (`pnpm@10.11.1`).
+- Texter i gränssnittet och kodkommentarer skrivs på **svenska**. Commit-meddelanden: `feat(scope): ...`.
+- Tidszon för allt datumrelaterat: `Europe/Stockholm`.
+
+### Docker
+
+`pnpm run docker:up` / `pnpm run docker:down` (docker-compose.yml). Tjänster:
+
+| Tjänst | Port | Kommentar |
+|---|---|---|
+| postgres | 5432 | Medusas databas `medusa-store` |
+| redis | 6379 | |
+| pgadmin | 5050 | |
+| medusa (backend) | 9000 | `start.sh` kör `db:migrate` och seed vid varje start, sedan `pnpm dev` |
+| storefront | 8000 | `start-storefront.sh` kör `pnpm dev` |
+
+Källkoden monteras in i containrarna (`.:/server`), så ändringar slår igenom utan ombyggnad. Ny dependency kräver `docker compose up --build`.
+
+`odoo` och `odoo-db` hör **inte** till projektet och ska tas bort. Ignorera dem, och bygg inget mot dem.
+
+### Bokning
+
+- Backend: `apps/backend/src/modules/booking/` (model, service, `constants.ts`).
+- API: `GET /store/bookings/availability?date=YYYY-MM-DD` och `POST /store/bookings` (409 om tiden är tagen).
+- Storefront: data hämtas via `src/lib/data/bookings.ts`. Flödet ligger i `src/modules/services/trappstadning/trappstadning-booking/`.
+- `/boka-tid` (`app/[countryCode]/(main)/boka-tid/`) och `src/modules/booking/` är gamla och ska tas bort. Bygg inte vidare på dem.
+
+Bokningsregler (alla värden ska ligga samlade i `constants.ts` så att de är lätta att ändra, aldrig hårdkodade i logiken):
+
+- Tiderna är fasta: `08:00, 10:00, 13:00, 15:00, 17:00` (`BOOKING_TIMES`).
+- Tidigast bokningsbara dag är två dagar efter dagens datum. *(Ej implementerat än.)*
+- Lördag och söndag går att boka. Svenska helgdagar går inte att boka. *(Ej implementerat än.)*
+- Reglerna kontrolleras i backend. Storefront får gärna visa dem, men backend är den som bestämmer.
+
+### Struktur (ansvarsfördelning, MVC-tänk)
+
+| Roll | Backend | Storefront |
+|---|---|---|
+| Model | `src/modules/<namn>/` (models + service) | `src/lib/data/*.ts`, typer |
+| Controller | `src/api/**/route.ts` + `src/workflows/` | sidor i `app/`, komponenter med state/hooks |
+| View | JSON-svaret | presentationskomponenter i `src/modules/*/components/` |
+
+- Datamodeller och databasåtkomst bara i modulens service.
+- Affärslogik i workflows. `route.ts` validerar indata, kör en workflow och returnerar JSON.
+- Storefront: all kommunikation med backend går via `src/lib/data/`. Komponenter anropar aldrig `sdk` direkt.
+- Skilj på komponenter som hämtar data/har state och komponenter som bara visar props.
+- En komponent per funktion, inga dubbletter.
+
+Befintlig kod följer inte allt detta än (t.ex. bokningens routes anropar servicen utan workflow). Följ reglerna i ny kod, och flytta gammal kod dit när du ändå ändrar den.
+
 ## Directory Structure
 
 ```text
