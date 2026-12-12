@@ -1,21 +1,36 @@
 // booking-calendar.tsx
 import { Calendar, Table, Text } from "@medusajs/ui"
-import type { FirstAvailableDay } from "@lib/data/bookings"
+import type { BookingDay } from "@lib/data/bookings"
 
 type BookingCalendarProps = {
-  day: FirstAvailableDay | null
-  error: string | null
+  day: BookingDay | null
   loading: boolean
+  error: string | null
+  /** Dagens datum (YYYY-MM-DD). Tidigare dagar går inte att välja. */
+  minDate: string
+  onSelectDate: (date: string) => void
 }
 
-/** Visar första lediga dag i kalendern och dagens lediga tider. Bara vy, ingen datahämtning. */
-export function BookingCalendar({ day, error, loading }: BookingCalendarProps) {
-  if (error) return <Text size="small">{error}</Text>
-  if (loading) return <Text size="small">Hämtar lediga tider...</Text>
-  if (!day?.date) return <Text size="small">Inga lediga tider just nu</Text>
+/** "YYYY-MM-DD" till Date vid lokal midnatt samma dag. */
+function toDate(date: string): Date {
+  return new Date(`${date}T00:00:00`)
+}
 
-  // Datumet från backend är "YYYY-MM-DD"; T00:00 ger lokal midnatt samma dag
-  const date = new Date(`${day.date}T00:00:00`)
+/** Date till "YYYY-MM-DD" utifrån lokalt datum. */
+function toDateString(date: Date): string {
+  return date.toLocaleDateString("sv-SE")
+}
+
+/** Kalender där användaren väljer dag, och en tabell med dagens lediga tider. Bara vy. */
+export function BookingCalendar({
+  day,
+  loading,
+  error,
+  minDate,
+  onSelectDate,
+}: BookingCalendarProps) {
+  const selected = day?.date ?? null
+  const times = day?.available_times ?? []
 
   return (
     <div
@@ -28,8 +43,12 @@ export function BookingCalendar({ day, error, loading }: BookingCalendarProps) {
         [&_div.size-8]:justify-center
       "
     >
-      <Text size="small">Första lediga dag: {day.date}</Text>
-      <Calendar value={date} />
+      <Calendar
+        value={selected ? toDate(selected) : null}
+        minValue={toDate(minDate)}
+        onChange={(value) => value && onSelectDate(toDateString(value))}
+      />
+      {selected && <Text size="small">Lediga tider {selected}</Text>}
       <Table>
         <Table.Header>
           <Table.Row>
@@ -37,13 +56,21 @@ export function BookingCalendar({ day, error, loading }: BookingCalendarProps) {
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {day.available_times.map((time) => (
+          {times.map((time) => (
             <Table.Row key={time}>
               <Table.Cell>{time}</Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>
       </Table>
+      {error && <Text size="small">{error}</Text>}
+      {!error && loading && <Text size="small">Hämtar lediga tider...</Text>}
+      {!error && !loading && !selected && (
+        <Text size="small">Ingen ledig dag hittades. Välj en dag i kalendern.</Text>
+      )}
+      {!error && !loading && selected && times.length === 0 && (
+        <Text size="small">Inga lediga tider den här dagen</Text>
+      )}
     </div>
   )
 }
