@@ -6,6 +6,7 @@ import * as React from "react"
 import { BookingCalendar } from "./booking-calendar"
 import { BookingForm } from "./booking-form"
 import { BookingLogin } from "./booking-login"
+import { useFirstAvailableDay } from "./use-first-available-day"
 
 /**
  * Bokningsflöde för trappstädning med tre steg: boka tid, uppgifter, logga in.
@@ -18,6 +19,7 @@ export function TrappstadningBooking() {
   const [active, setActive] = React.useState("bokaTid")
   const [loginMessage, setLoginMessage] = React.useState<React.ReactNode>(null)
   const currentIndex = steps.indexOf(active)
+  const firstAvailable = useFirstAvailableDay()
 
   const handleNext = () => {
     if (currentIndex < steps.length - 1) {
@@ -52,7 +54,7 @@ export function TrappstadningBooking() {
               Välj en dag och tid som passar er, så bokar vi in ett
               kostnadsfritt besök.
             </Text>
-            <BookingCalendar />
+            <BookingCalendar {...firstAvailable} />
           </ProgressTabs.Content>
           <ProgressTabs.Content value="uppgifter">
             <Text size="small">

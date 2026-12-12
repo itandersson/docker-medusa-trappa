@@ -1,9 +1,22 @@
 // booking-calendar.tsx
-import { Calendar } from "@medusajs/ui"
-import { Table } from "@medusajs/ui"
+import { Calendar, Table, Text } from "@medusajs/ui"
+import type { FirstAvailableDay } from "@lib/data/bookings"
 
-/** Kalender för bokningsdag. */
-export function BookingCalendar() {
+type BookingCalendarProps = {
+  day: FirstAvailableDay | null
+  error: string | null
+  loading: boolean
+}
+
+/** Visar första lediga dag i kalendern och dagens lediga tider. Bara vy, ingen datahämtning. */
+export function BookingCalendar({ day, error, loading }: BookingCalendarProps) {
+  if (error) return <Text size="small">{error}</Text>
+  if (loading) return <Text size="small">Hämtar lediga tider...</Text>
+  if (!day?.date) return <Text size="small">Inga lediga tider just nu</Text>
+
+  // Datumet från backend är "YYYY-MM-DD"; T00:00 ger lokal midnatt samma dag
+  const date = new Date(`${day.date}T00:00:00`)
+
   return (
     <div
       className="
@@ -15,29 +28,20 @@ export function BookingCalendar() {
         [&_div.size-8]:justify-center
       "
     >
-      <Calendar />
+      <Text size="small">Första lediga dag: {day.date}</Text>
+      <Calendar value={date} />
       <Table>
         <Table.Header>
           <Table.Row>
-            <Table.HeaderCell>#Ledig tid</Table.HeaderCell>
+            <Table.HeaderCell>Ledig tid</Table.HeaderCell>
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          <Table.Row>
-            <Table.Cell>08:00</Table.Cell>
-          </Table.Row>
-          <Table.Row>
-            <Table.Cell>10:00</Table.Cell>
-          </Table.Row>
-          <Table.Row>
-            <Table.Cell>13:00</Table.Cell>
-          </Table.Row>
-          <Table.Row>
-            <Table.Cell>15:00</Table.Cell>
-          </Table.Row>
-          <Table.Row>
-            <Table.Cell>17:00</Table.Cell>
-          </Table.Row>
+          {day.available_times.map((time) => (
+            <Table.Row key={time}>
+              <Table.Cell>{time}</Table.Cell>
+            </Table.Row>
+          ))}
         </Table.Body>
       </Table>
     </div>

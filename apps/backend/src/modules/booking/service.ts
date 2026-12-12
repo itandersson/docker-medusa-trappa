@@ -1,7 +1,7 @@
 //service.ts
 import { MedusaError, MedusaService } from "@medusajs/framework/utils"
 import Booking from "./models/booking"
-import { BOOKING_TIMES } from "./constants"
+import { BOOKING_SEARCH_DAYS, BOOKING_TIMES } from "./constants"
 
 type CreateBookingInput = {
   date: string
@@ -13,6 +13,13 @@ function isValidDate(date: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
   const d = new Date(`${date}T00:00:00Z`)
   return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date
+}
+
+/** Lägger till dagar på ett datum (YYYY-MM-DD) och returnerar nytt datum. */
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 function todayInSweden(): string {
@@ -35,6 +42,32 @@ class BookingModuleService extends MedusaService({ Booking }) {
     const bookings = await this.listBookings({ date })
     const taken = new Set(bookings.map((b) => b.time))
     return BOOKING_TIMES.filter((t) => !taken.has(t))
+  }
+
+  /**
+   * Letar upp första dagen med minst en ledig tid, med start från dagens datum.
+   * Returnerar null om ingen dag är ledig inom BOOKING_SEARCH_DAYS.
+   */
+  async getFirstAvailableDay(): Promise<{ date: string; available_times: string[] } | null> {
+    const from = todayInSweden()
+    const to = addDays(from, BOOKING_SEARCH_DAYS - 1)
+
+    // Hämta alla bokningar i intervallet med en fråga i stället för en per dag
+    const bookings = await this.listBookings({ date: { $gte: from, $lte: to } })
+    const takenByDate = new Map<string, Set<string>>()
+    for (const b of bookings) {
+      if (!takenByDate.has(b.date)) takenByDate.set(b.date, new Set())
+      takenByDate.get(b.date)!.add(b.time)
+    }
+
+    for (let i = 0; i < BOOKING_SEARCH_DAYS; i++) {
+      const date = addDays(from, i)
+      const taken = takenByDate.get(date) ?? new Set<string>()
+      const available_times = BOOKING_TIMES.filter((t) => !taken.has(t))
+      if (available_times.length > 0) return { date, available_times }
+    }
+
+    return null
   }
 
   /** Sparar en bokning. Kastar fel om tiden är ogiltig eller redan upptagen. */
