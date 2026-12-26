@@ -3,13 +3,7 @@
 import { useState } from "react"
 
 import Register from "@modules/account/components/register"
-//import Login from "@modules/account/components/login"
 import Login from "./booking-login-template-login"
-
-export enum LOGIN_VIEW {
-  SIGN_IN = "sign-in",
-  REGISTER = "register",
-}
 
 type Props = {
   onLoggedIn?: () => void

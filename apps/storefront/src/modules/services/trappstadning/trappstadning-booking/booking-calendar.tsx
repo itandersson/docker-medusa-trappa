@@ -6,7 +6,7 @@ type BookingCalendarProps = {
   day: BookingDay | null
   loading: boolean
   error: string | null
-  /** Dagens datum (YYYY-MM-DD). Tidigare dagar går inte att välja. */
+  /** Tidigast bokningsbara dag (YYYY-MM-DD). Tidigare dagar går inte att välja. */
   minDate: string
   onSelectDate: (date: string) => void
 }

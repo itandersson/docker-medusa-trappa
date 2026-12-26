@@ -24,7 +24,7 @@ const findFirstAvailableDayStep = createStep(
   }
 )
 
-/** Hittar första dagen, från och med idag, som har lediga tider. */
+/** Hittar första dagen, från och med tidigast bokningsbara dag, som har lediga tider. */
 export const getFirstAvailableDayWorkflow = createWorkflow(
   "get-first-available-day",
   () => {

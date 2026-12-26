@@ -1,7 +1,7 @@
 //service.ts
 import { MedusaError, MedusaService } from "@medusajs/framework/utils"
 import Booking from "./models/booking"
-import { BOOKING_SEARCH_DAYS, BOOKING_TIMES } from "./constants"
+import { BOOKING_MIN_DAYS_AHEAD, BOOKING_SEARCH_DAYS, BOOKING_TIMES } from "./constants"
 
 type CreateBookingInput = {
   date: string
@@ -26,13 +26,22 @@ function todayInSweden(): string {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })
 }
 
+/** Tidigaste dagen (YYYY-MM-DD) som går att boka. */
+function earliestBookableDate(): string {
+  return addDays(todayInSweden(), BOOKING_MIN_DAYS_AHEAD)
+}
+
 class BookingModuleService extends MedusaService({ Booking }) {
   private assertDate(date: string) {
     if (!isValidDate(date)) {
       throw new MedusaError(MedusaError.Types.INVALID_DATA, "Ogiltigt datum, använd YYYY-MM-DD")
     }
-    if (date < todayInSweden()) {
-      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Datumet har redan passerat")
+    const earliest = earliestBookableDate()
+    if (date < earliest) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `Tidigaste dagen som går att boka är ${earliest}`
+      )
     }
   }
 
@@ -45,11 +54,11 @@ class BookingModuleService extends MedusaService({ Booking }) {
   }
 
   /**
-   * Letar upp första dagen med minst en ledig tid, med start från dagens datum.
+   * Letar upp första dagen med minst en ledig tid, med start från tidigast bokningsbara dag.
    * Returnerar null om ingen dag är ledig inom BOOKING_SEARCH_DAYS.
    */
   async getFirstAvailableDay(): Promise<{ date: string; available_times: string[] } | null> {
-    const from = todayInSweden()
+    const from = earliestBookableDate()
     const to = addDays(from, BOOKING_SEARCH_DAYS - 1)
 
     // Hämta alla bokningar i intervallet med en fråga i stället för en per dag

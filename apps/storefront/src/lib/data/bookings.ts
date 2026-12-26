@@ -8,7 +8,7 @@ export type BookingDay = {
   available_times: string[]
 }
 
-/** Hämtar första dagen, från och med idag, som har lediga tider. */
+/** Hämtar första dagen, från och med tidigast bokningsbara dag, som har lediga tider. */
 export const getFirstAvailableDay = async (): Promise<BookingDay> => {
   return await sdk.client.fetch<BookingDay>(
     `/store/bookings/first-available`,

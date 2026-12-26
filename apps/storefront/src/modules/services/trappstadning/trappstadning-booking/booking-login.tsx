@@ -1,6 +1,5 @@
 // booking-login.tsx
 import * as React from "react"
-//import LoginTemplate from "@modules/account/templates/login-template"
 import BookingLoginTemplate from "./booking-login-template"
 import { retrieveCustomer } from "@lib/data/customer"
 

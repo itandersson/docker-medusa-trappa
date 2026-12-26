@@ -7,12 +7,16 @@ import {
   getFirstAvailableDay,
   type BookingDay,
 } from "@lib/data/bookings"
+import { BOOKING_MIN_DAYS_AHEAD } from "./constants"
 
-/** Dagens datum (YYYY-MM-DD) i svensk tid, samma som backend använder. */
-export function todayInSweden(): string {
-  return new Date().toLocaleDateString("sv-SE", {
+/** Tidigaste dagen (YYYY-MM-DD) som går att boka, i svensk tid precis som i backend. */
+export function earliestBookableDate(): string {
+  const today = new Date().toLocaleDateString("sv-SE", {
     timeZone: "Europe/Stockholm",
   })
+  const date = new Date(`${today}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + BOOKING_MIN_DAYS_AHEAD)
+  return date.toISOString().slice(0, 10)
 }
 
 /**

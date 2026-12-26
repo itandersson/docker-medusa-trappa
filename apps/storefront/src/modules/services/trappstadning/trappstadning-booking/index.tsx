@@ -6,7 +6,7 @@ import * as React from "react"
 import { BookingCalendar } from "./booking-calendar"
 import { BookingForm } from "./booking-form"
 import { BookingLogin } from "./booking-login"
-import { todayInSweden, useBookingDay } from "./use-booking-day"
+import { earliestBookableDate, useBookingDay } from "./use-booking-day"
 
 /**
  * Bokningsflöde för trappstädning med tre steg: boka tid, uppgifter, logga in.
@@ -58,7 +58,7 @@ export function TrappstadningBooking() {
               day={booking.day}
               loading={booking.loading}
               error={booking.error}
-              minDate={todayInSweden()}
+              minDate={earliestBookableDate()}
               onSelectDate={booking.selectDate}
             />
           </ProgressTabs.Content>

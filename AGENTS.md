@@ -38,7 +38,7 @@ Källkoden monteras in i containrarna (`.:/server`), så ändringar slår igenom
 Bokningsregler (alla värden ska ligga samlade i `constants.ts` så att de är lätta att ändra, aldrig hårdkodade i logiken):
 
 - Tiderna är fasta: `08:00, 10:00, 13:00, 15:00, 17:00` (`BOOKING_TIMES`).
-- Tidigast bokningsbara dag är två dagar efter dagens datum. *(Ej implementerat än.)*
+- Tidigast bokningsbara dag är tre dagar efter dagens datum, så idag och de två följande dagarna är spärrade (`BOOKING_MIN_DAYS_AHEAD`, finns även i storefrontens `trappstadning-booking/constants.ts`).
 - Lördag och söndag går att boka. Svenska helgdagar går inte att boka. *(Ej implementerat än.)*
 - Reglerna kontrolleras i backend. Storefront får gärna visa dem, men backend är den som bestämmer.
 
