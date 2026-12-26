@@ -10,6 +10,7 @@ import { earliestBookableDate, useBookingDay } from "./use-booking-day"
 
 /**
  * Bokningsflöde för trappstädning med tre steg: boka tid, uppgifter, logga in.
+ * En tid måste vara vald för att komma vidare från första steget.
  * Meddelandet i inloggningssteget bestäms av `BookingLogin`.
  *
  * @returns Bokningsflödets JSX.
@@ -20,6 +21,8 @@ export function TrappstadningBooking() {
   const [loginMessage, setLoginMessage] = React.useState<React.ReactNode>(null)
   const currentIndex = steps.indexOf(active)
   const booking = useBookingDay()
+  // Gäller både Next-knappen och stegflikarna
+  const canLeaveFirstStep = booking.selectedTime !== null
 
   const handleNext = () => {
     if (currentIndex < steps.length - 1) {
@@ -40,10 +43,13 @@ export function TrappstadningBooking() {
             <ProgressTabs.Trigger value="bokaTid">
               Boka tid
             </ProgressTabs.Trigger>
-            <ProgressTabs.Trigger value="uppgifter">
+            <ProgressTabs.Trigger
+              value="uppgifter"
+              disabled={!canLeaveFirstStep}
+            >
               Uppgifter
             </ProgressTabs.Trigger>
-            <ProgressTabs.Trigger value="loggaIN">
+            <ProgressTabs.Trigger value="loggaIN" disabled={!canLeaveFirstStep}>
               Logga in
             </ProgressTabs.Trigger>
           </ProgressTabs.List>
@@ -59,7 +65,9 @@ export function TrappstadningBooking() {
               loading={booking.loading}
               error={booking.error}
               minDate={earliestBookableDate()}
+              selectedTime={booking.selectedTime}
               onSelectDate={booking.selectDate}
+              onSelectTime={booking.selectTime}
             />
           </ProgressTabs.Content>
           <ProgressTabs.Content value="uppgifter">
@@ -84,7 +92,7 @@ export function TrappstadningBooking() {
         </Button>
         <Button
           onClick={handleNext}
-          disabled={currentIndex === steps.length - 1}
+          disabled={currentIndex === steps.length - 1 || !canLeaveFirstStep}
         >
           Next
         </Button>

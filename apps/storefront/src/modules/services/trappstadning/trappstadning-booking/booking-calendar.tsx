@@ -1,5 +1,5 @@
 // booking-calendar.tsx
-import { Calendar, Table, Text } from "@medusajs/ui"
+import { Calendar, clx, RadioGroup, Text } from "@medusajs/ui"
 import type { BookingDay } from "@lib/data/bookings"
 
 type BookingCalendarProps = {
@@ -8,7 +8,10 @@ type BookingCalendarProps = {
   error: string | null
   /** Tidigast bokningsbara dag (YYYY-MM-DD). Tidigare dagar går inte att välja. */
   minDate: string
+  /** Vald tid (HH:MM), eller null om ingen är vald. */
+  selectedTime: string | null
   onSelectDate: (date: string) => void
+  onSelectTime: (time: string) => void
 }
 
 /** "YYYY-MM-DD" till Date vid lokal midnatt samma dag. */
@@ -21,13 +24,15 @@ function toDateString(date: Date): string {
   return date.toLocaleDateString("sv-SE")
 }
 
-/** Kalender där användaren väljer dag, och en tabell med dagens lediga tider. Bara vy. */
+/** Kalender där användaren väljer dag, och sedan en av dagens lediga tider. Bara vy. */
 export function BookingCalendar({
   day,
   loading,
   error,
   minDate,
+  selectedTime,
   onSelectDate,
+  onSelectTime,
 }: BookingCalendarProps) {
   const selected = day?.date ?? null
   const times = day?.available_times ?? []
@@ -49,20 +54,30 @@ export function BookingCalendar({
         onChange={(value) => value && onSelectDate(toDateString(value))}
       />
       {selected && <Text size="small">Lediga tider {selected}</Text>}
-      <Table>
-        <Table.Header>
-          <Table.Row>
-            <Table.HeaderCell>Ledig tid</Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
+      {times.length > 0 && (
+        <RadioGroup
+          className="mt-2"
+          aria-label="Välj tid"
+          value={selectedTime ?? ""}
+          onValueChange={onSelectTime}
+        >
           {times.map((time) => (
-            <Table.Row key={time}>
-              <Table.Cell>{time}</Table.Cell>
-            </Table.Row>
+            <label
+              key={time}
+              htmlFor={`booking-time-${time}`}
+              className={clx(
+                "flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm",
+                time === selectedTime
+                  ? "border-ui-border-interactive bg-ui-bg-highlight font-medium"
+                  : "border-ui-border-base hover:bg-ui-bg-base-hover"
+              )}
+            >
+              <RadioGroup.Item id={`booking-time-${time}`} value={time} />
+              {time}
+            </label>
           ))}
-        </Table.Body>
-      </Table>
+        </RadioGroup>
+      )}
       {error && <Text size="small">{error}</Text>}
       {!error && loading && <Text size="small">Hämtar lediga tider...</Text>}
       {!error && !loading && !selected && (

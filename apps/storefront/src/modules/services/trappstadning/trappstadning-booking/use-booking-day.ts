@@ -20,11 +20,13 @@ export function earliestBookableDate(): string {
 }
 
 /**
- * Håller reda på vald bokningsdag och dess lediga tider.
+ * Håller reda på vald bokningsdag, dess lediga tider och vilken tid som är vald.
  * Börjar med första lediga dag och hämtar nya tider när en annan dag väljs.
+ * Vald tid nollställs när dagen byts, eftersom den hör till den tidigare dagen.
  */
 export function useBookingDay() {
   const [day, setDay] = React.useState<BookingDay | null>(null)
+  const [selectedTime, setSelectedTime] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
   // Bara svaret på den senaste förfrågan får visas om användaren klickar snabbt
@@ -35,6 +37,7 @@ export function useBookingDay() {
       const id = ++latestRequest.current
       setLoading(true)
       setError(null)
+      setSelectedTime(null)
       setDay((prev) => ({
         date: pendingDate ?? prev?.date ?? null,
         available_times: [],
@@ -67,5 +70,12 @@ export function useBookingDay() {
     [load]
   )
 
-  return { day, loading, error, selectDate }
+  return {
+    day,
+    loading,
+    error,
+    selectedTime,
+    selectDate,
+    selectTime: setSelectedTime,
+  }
 }
