@@ -4,7 +4,6 @@ import ServicesDropdown from "@modules/layout/components/services-dropdown"
 const links = [
   { href: "/", label: "Hem" },
   { href: "/om-oss", label: "Om oss" },
-  { href: "/boka-tid", label: "Boka tid" },
 ]
 
 export default function MenuNav() {

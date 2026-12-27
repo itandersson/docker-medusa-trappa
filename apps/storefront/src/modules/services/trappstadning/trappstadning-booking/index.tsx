@@ -41,13 +41,13 @@ export function TrappstadningBooking() {
         <div className="border-b border-ui-border-base">
           <ProgressTabs.List>
             <ProgressTabs.Trigger value="bokaTid">
-              Boka tid
+              Boka direkt
             </ProgressTabs.Trigger>
             <ProgressTabs.Trigger
               value="uppgifter"
               disabled={!canLeaveFirstStep}
             >
-              Uppgifter
+              Trapphus
             </ProgressTabs.Trigger>
             <ProgressTabs.Trigger value="loggaIN" disabled={!canLeaveFirstStep}>
               Logga in

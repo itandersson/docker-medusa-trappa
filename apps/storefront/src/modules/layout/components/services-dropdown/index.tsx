@@ -37,7 +37,7 @@ export default function ServicesDropdown() {
         aria-haspopup="true"
         className="hover:text-ui-fg-base flex items-center gap-1"
       >
-        Beställ tjänst
+        Våra tjänster
         <span
           className={`transition-transform duration-150 ${
             open ? "rotate-180" : ""
